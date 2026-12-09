@@ -152,11 +152,72 @@ ul { margin: 0; padding: 0; list-style: none; }
   position: absolute; left: 12%; right: 12%; top: -4%; bottom: 6%; overflow: hidden;
   border-radius: 0 0 50% 50% / 0 0 38.5% 38.5%;
 }
-.portrait img {
-  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+
+/* ---- animated avatar ---- */
+.hero-visual { cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.hero-visual:focus-visible .portrait-disc { box-shadow: 0 0 0 3px var(--cyan), 0 30px 90px -20px rgba(139, 92, 246, 0.65); }
+/* 3D tilt toward the pointer; --rx/--ry/--px/--py are set by main.js */
+.tilt {
+  position: absolute; inset: 0;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.45s cubic-bezier(.2, .7, .2, 1);
+}
+.portrait, .portrait-disc { transition: transform 0.45s cubic-bezier(.2, .7, .2, 1); }
+.portrait { transform: translate(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 6px)); }
+.portrait-disc { transform: translate(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -3px)); }
+
+.avatar-stack { position: absolute; inset: 0; }
+.av img {
+  position: absolute; left: 50%; bottom: -3%; transform: translateX(-50%);
   width: 100%; height: auto; max-width: none;
   filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.18s ease;
 }
+/* default (also the no-JS state): idle cartoon visible */
+.av-real img, .av-wave img { opacity: 0; }
+.hero-visual.pose-wave .av-wave img { opacity: 1; }
+.hero-visual.pose-wave .av-idle img { opacity: 0; }
+/* reveal the real photo */
+.av-real img { transition: opacity 0.45s ease; }
+.hero-visual.show-real .av-real img { opacity: 1; }
+.hero-visual.show-real .av-idle img, .hero-visual.show-real .av-wave img { opacity: 0; transition-duration: 0.45s; }
+
+/* intro: hidden until it starts, then pops up out of the disc with a little bounce, then floats */
+.hero-visual.pre-intro .avatar-stack { opacity: 0; }
+.hero-visual.intro .avatar-stack { animation: avatarPop 0.95s cubic-bezier(.34, 1.56, .64, 1) both; }
+.hero-visual.alive .avatar-stack { animation: avatarFloat 6s ease-in-out infinite; }
+@keyframes avatarPop {
+  0% { transform: translateY(38%) scale(0.92); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes avatarFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2.2%) scale(1.012); }
+}
+
+/* "Hi there!" speech bubble during the wave */
+.hello-bubble {
+  position: absolute; top: 4%; right: 2%; z-index: 3;
+  padding: 9px 15px; border-radius: 16px 16px 16px 4px;
+  background: #fff; color: #0b1122; font-family: var(--font-head); font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.5);
+  opacity: 0; transform: translateY(8px) scale(0.6); transform-origin: 0% 100%;
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(.34, 1.56, .64, 1);
+  pointer-events: none;
+}
+.hero-visual.saying-hi .hello-bubble { opacity: 1; transform: none; }
+
+/* hint under the disc */
+.avatar-hint {
+  position: absolute; left: 50%; bottom: -5%; transform: translateX(-50%); z-index: 3;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; color: var(--text-dim);
+  background: rgba(11, 17, 34, 0.7); border: 1px solid var(--border); backdrop-filter: blur(6px);
+  transition: color 0.3s, border-color 0.3s;
+}
+.avatar-hint svg { width: 14px; height: 14px; color: var(--cyan); }
+.hero-visual:hover .avatar-hint, .hero-visual.show-real .avatar-hint { color: var(--text); border-color: rgba(34, 211, 238, 0.4); }
 .float-chip {
   position: absolute; padding: 9px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 500; white-space: nowrap;
   background: rgba(11, 17, 34, 0.85); border: 1px solid var(--border-strong); backdrop-filter: blur(8px); box-shadow: var(--shadow);
@@ -376,7 +437,7 @@ section { position: relative; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .hero .container { grid-template-columns: 1fr; gap: 28px; }
-  .hero-visual { order: -1; justify-self: center; max-width: 340px; }
+  .hero-visual { order: -1; justify-self: center; max-width: 340px; margin-bottom: 14px; }
   .projects-grid { grid-template-columns: repeat(2, 1fr); }
   .project-card, .project-card.featured { grid-column: span 1; }
   .cs-layout { grid-template-columns: 1fr; }

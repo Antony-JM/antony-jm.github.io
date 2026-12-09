@@ -269,7 +269,112 @@ function initHeroCanvas() {
   }).observe(canvas);
 }
 
+/* ---------------- Animated avatar ---------------- */
+function initAvatar() {
+  const vis = document.getElementById("avatar");
+  if (!vis) return;
+  const tilt = vis.querySelector(".tilt");
+  const hint = vis.querySelector(".avatar-hint-text");
+  const touch = window.matchMedia("(hover: none)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const setHint = () => {
+    const real = vis.classList.contains("show-real");
+    hint.textContent = real
+      ? touch ? "Tap for the cartoon me" : "That's the real me!"
+      : touch ? "Tap to meet the real me" : "Hover to meet the real me";
+  };
+  const setReal = (on) => {
+    vis.classList.toggle("show-real", on);
+    vis.setAttribute("aria-pressed", String(on));
+    if (on) vis.classList.remove("pose-wave");
+    setHint();
+  };
+  setHint();
+
+  // hover (mouse) shows the real photo; tap / keyboard toggles it
+  vis.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && setReal(true));
+  vis.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && setReal(false));
+  vis.addEventListener("click", (e) => {
+    if (e.pointerType === "mouse") return; // mouse is handled by hover
+    setReal(!vis.classList.contains("show-real"));
+  });
+  vis.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setReal(!vis.classList.contains("show-real"));
+    }
+  });
+
+  if (reducedMotion) return; // static cartoon; switching still works
+
+  // intro: pop up waving, say hi, wave once more, settle into a gentle float.
+  // Waits for both cartoon images to decode and for the hero reveal to finish,
+  // so slow connections still see the whole sequence.
+  const wave = (on) => !vis.classList.contains("show-real") && vis.classList.toggle("pose-wave", on);
+  vis.classList.add("pre-intro");
+  const revealed = () =>
+    new Promise((res) => {
+      if (vis.classList.contains("in")) return res();
+      const mo = new MutationObserver(() => vis.classList.contains("in") && (mo.disconnect(), res()));
+      mo.observe(vis, { attributes: true, attributeFilter: ["class"] });
+    });
+  const decoded = Promise.all(
+    [".av-idle img", ".av-wave img"].map((s) => vis.querySelector(s).decode().catch(() => {}))
+  );
+  (async () => {
+    await Promise.all([decoded, revealed()]);
+    await wait(350);
+    vis.classList.remove("pre-intro");
+    vis.classList.add("intro", "pose-wave");
+    await wait(500);
+    vis.classList.add("saying-hi");
+    await wait(450);
+    vis.classList.replace("intro", "alive");
+    await wait(450);
+    wave(false);
+    await wait(260);
+    wave(true);
+    await wait(750);
+    wave(false);
+    await wait(900);
+    vis.classList.remove("saying-hi");
+  })();
+
+  // a quick wave every so often while visible and not being looked at
+  let onScreen = true;
+  new IntersectionObserver(([en]) => (onScreen = en.isIntersecting)).observe(vis);
+  setInterval(async () => {
+    if (!onScreen || document.hidden || vis.classList.contains("show-real")) return;
+    wave(true);
+    await wait(380);
+    wave(false);
+    await wait(220);
+    wave(true);
+    await wait(600);
+    wave(false);
+  }, 12000);
+
+  // 3D tilt + parallax toward the mouse
+  const hero = vis.closest(".hero") || document;
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  hero.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = vis.getBoundingClientRect();
+    const dx = clamp((e.clientX - (r.left + r.width / 2)) / r.width);
+    const dy = clamp((e.clientY - (r.top + r.height / 2)) / r.height);
+    tilt.style.setProperty("--ry", `${(dx * 12).toFixed(2)}deg`);
+    tilt.style.setProperty("--rx", `${(-dy * 9).toFixed(2)}deg`);
+    tilt.style.setProperty("--px", dx.toFixed(3));
+    tilt.style.setProperty("--py", dy.toFixed(3));
+  });
+  hero.addEventListener("pointerleave", () => {
+    ["--rx", "--ry", "--px", "--py"].forEach((p) => tilt.style.removeProperty(p));
+  });
+}
+
 /* ---------------- Init ---------------- */
+initAvatar();
 initNav();
 initYear();
 renderProjects();

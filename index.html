@@ -74,19 +74,36 @@
           </div>
         </div>
 
-        <div class="hero-visual reveal reveal-d1">
-          <div class="orbit" aria-hidden="true"><i></i></div>
-          <div class="orbit o2" aria-hidden="true"><i></i></div>
-          <div class="portrait-disc" aria-hidden="true"></div>
-          <div class="portrait">
-            <picture>
-              <source srcset="assets/img/profile.webp" type="image/webp" />
-              <img src="assets/img/profile.png" alt="Portrait of Antony Martin" width="760" height="903" fetchpriority="high" />
-            </picture>
+        <div class="hero-visual reveal reveal-d1" id="avatar" role="button" tabindex="0" aria-pressed="false" aria-label="Avatar of Antony Martin — press to switch between the cartoon and the real photo">
+          <div class="tilt">
+            <div class="orbit" aria-hidden="true"><i></i></div>
+            <div class="orbit o2" aria-hidden="true"><i></i></div>
+            <div class="portrait-disc" aria-hidden="true"></div>
+            <div class="portrait">
+              <div class="avatar-stack">
+                <picture class="av av-real">
+                  <source srcset="assets/img/profile.webp" type="image/webp" />
+                  <img src="assets/img/profile.png" alt="Photo of Antony Martin" width="760" height="903" loading="lazy" />
+                </picture>
+                <picture class="av av-idle">
+                  <source srcset="assets/img/avatar.webp" type="image/webp" />
+                  <img src="assets/img/avatar.png" alt="Cartoon illustration of Antony Martin" width="760" height="899" fetchpriority="high" />
+                </picture>
+                <picture class="av av-wave" aria-hidden="true">
+                  <source srcset="assets/img/avatar-wave.webp" type="image/webp" />
+                  <img src="assets/img/avatar-wave.png" alt="" width="760" height="899" />
+                </picture>
+              </div>
+            </div>
+            <div class="hello-bubble" aria-hidden="true">Hi there! 👋</div>
+            <div class="float-chip c1" aria-hidden="true"><b>6+</b> years experience</div>
+            <div class="float-chip c2" aria-hidden="true"><b>£400K+</b> revenue impact</div>
+            <div class="float-chip c3" aria-hidden="true"><b>3</b> countries · global teams</div>
           </div>
-          <div class="float-chip c1" aria-hidden="true"><b>6+</b> years experience</div>
-          <div class="float-chip c2" aria-hidden="true"><b>£400K+</b> revenue impact</div>
-          <div class="float-chip c3" aria-hidden="true"><b>3</b> countries · global teams</div>
+          <span class="avatar-hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="avatar-hint-text">Hover to meet the real me</span>
+          </span>
         </div>
       </div>
       <a href="#about" class="scroll-hint" aria-label="Scroll to About"></a>
