@@ -132,19 +132,30 @@ ul { margin: 0; padding: 0; list-style: none; }
 .icon-btn:hover { color: var(--cyan); border-color: var(--cyan); transform: translateY(-2px); }
 .icon-btn svg { width: 20px; height: 20px; }
 
-/* hero visual card */
-.hero-visual { position: relative; aspect-ratio: 1; max-width: 400px; justify-self: end; width: 100%; }
-.orbit { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.12); animation: spin 40s linear infinite; }
-.orbit.o2 { inset: 14%; border-style: solid; border-color: rgba(139, 92, 246, 0.25); animation-duration: 28s; animation-direction: reverse; }
-.orbit.o3 { inset: 30%; border-color: rgba(34, 211, 238, 0.3); animation-duration: 18s; }
+/* hero visual: portrait rising out of a glowing disc, orbit rings behind */
+.hero-visual { position: relative; aspect-ratio: 1; max-width: 460px; justify-self: end; width: 100%; }
+.orbit { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.14); animation: spin 40s linear infinite; }
+.orbit.o2 { inset: 6%; border-style: solid; border-color: rgba(139, 92, 246, 0.28); animation-duration: 28s; animation-direction: reverse; }
 .orbit i { position: absolute; width: 12px; height: 12px; border-radius: 50%; top: -6px; left: calc(50% - 6px); background: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
-.orbit.o2 i { background: var(--violet); box-shadow: 0 0 20px var(--violet); }
-.orbit.o3 i { background: var(--pink); box-shadow: 0 0 20px var(--pink); }
+.orbit.o2 i { background: var(--violet); box-shadow: 0 0 20px var(--violet); top: auto; bottom: -6px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.hero-core {
-  position: absolute; inset: 38%; border-radius: 28%; display: grid; place-items: center; text-align: center;
-  background: linear-gradient(145deg, rgba(34, 211, 238, 0.2), rgba(139, 92, 246, 0.25)); border: 1px solid var(--border-strong);
-  backdrop-filter: blur(10px); font-family: var(--font-head); font-weight: 700; font-size: clamp(1.4rem, 3vw, 2rem);
+/* disc: 80% wide circle sitting 4% above the bottom of the square */
+.portrait-disc {
+  position: absolute; left: 12%; right: 12%; bottom: 6%; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.10), transparent 60%),
+    linear-gradient(150deg, rgba(34, 211, 238, 0.55), rgba(139, 92, 246, 0.6) 55%, rgba(236, 72, 153, 0.5));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 30px 90px -20px rgba(139, 92, 246, 0.65), 0 0 120px -30px rgba(34, 211, 238, 0.6);
+}
+/* clip box: same width as the disc, straight top (head pops out), rounded bottom matching the disc */
+.portrait {
+  position: absolute; left: 12%; right: 12%; top: -4%; bottom: 6%; overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 38.5% 38.5%;
+}
+.portrait img {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; height: auto; max-width: none;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.45));
 }
 .float-chip {
   position: absolute; padding: 9px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 500; white-space: nowrap;
@@ -364,8 +375,8 @@ section { position: relative; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .hero .container { grid-template-columns: 1fr; }
-  .hero-visual { display: none; }
+  .hero .container { grid-template-columns: 1fr; gap: 28px; }
+  .hero-visual { order: -1; justify-self: center; max-width: 340px; }
   .projects-grid { grid-template-columns: repeat(2, 1fr); }
   .project-card, .project-card.featured { grid-column: span 1; }
   .cs-layout { grid-template-columns: 1fr; }
@@ -387,6 +398,11 @@ section { position: relative; }
 }
 @media (max-width: 640px) {
   .container { padding: 0 16px; }
+  .hero-visual { max-width: min(260px, 68vw); }
+  .float-chip { font-size: 0.72rem; padding: 6px 10px; }
+  .float-chip.c1 { left: -14%; }
+  .float-chip.c2 { right: -16%; }
+  .float-chip.c3 { left: -8%; }
   .projects-grid { grid-template-columns: 1fr; }
   .tl-meta { text-align: left; }
   .tl-card { padding: 22px 20px; }
